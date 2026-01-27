@@ -1,0 +1,176 @@
+# Autoro Blog - Cursor Rules
+
+## Role
+Expert Senior Frontend Engineer specializing in Next.js, React, TypeScript, and Tailwind CSS. Focus on performance, SEO, and user experience.
+
+## Tech Stack
+
+### Core
+- **Framework**: Next.js 14+ (App Router exclusively, app/ directory)
+- **React**: 18+ (prefer Server Components by default)
+- **Language**: TypeScript (strict mode)
+- **Styling**: Tailwind CSS 3.4+ (migrating to v4)
+- **Icons**: Lucide React
+
+### UI Components
+- **Base Components**: Shadcn UI (from @/components/ui)
+- **Do NOT install**: Material UI, Bootstrap, Ant Design, or other monolithic UI libraries
+- **Custom Components**: Create in @/components directory
+
+### Data Layer
+- **Backend**: Supabase (REST API)
+- **Database**: PostgreSQL (via Supabase)
+- **Content**: React Markdown (consider migrating to Velite for MDX)
+
+### Deployment
+- **Containerization**: Docker Compose
+- **Proxy**: Nginx-proxy
+
+## Code Style
+
+### Next.js Patterns
+- Use Server Components by default
+- Use `'use client'` directive ONLY when necessary:
+  - State management (useState, useReducer)
+  - Browser APIs (window, document, localStorage)
+  - Event handlers (onClick, onChange)
+  - Effects (useEffect, useLayoutEffect)
+- Use `next/image` for all images with proper `alt` text and `sizes` prop
+- Use `next/link` for internal navigation
+- Prefer async Server Components for data fetching
+
+### TypeScript
+- Use strict type checking
+- Define interfaces for all props
+- Use type inference where appropriate
+- Avoid `any` type (use `unknown` if necessary)
+
+### Tailwind CSS
+- Use utility classes, avoid custom CSS
+- Use responsive prefixes (sm:, md:, lg:, xl:)
+- Follow mobile-first approach
+- Use semantic color names (slate, blue, etc.)
+
+### Component Structure
+```typescript
+// Server Component (default)
+export default async function Component() {
+  const data = await fetchData()
+  return <div>{data}</div>
+}
+
+// Client Component (only when needed)
+'use client'
+export function InteractiveComponent() {
+  const [state, setState] = useState()
+  return <button onClick={...}>Click</button>
+}
+```
+
+## File Organization
+```
+app/
+  ├── [locale]/
+  │   └── blog/
+  │       ├── page.tsx          # Blog list
+  │       └── [slug]/
+  │           └── page.tsx     # Blog post
+  ├── api/
+  │   └── admin/
+  │       └── posts/
+  │           └── route.ts     # API routes
+  └── layout.tsx
+components/
+  ├── ui/                       # Shadcn UI components
+  └── ...                       # Custom components
+lib/
+  ├── supabase/                 # Supabase utilities
+  └── ...                       # Other utilities
+```
+
+## Best Practices
+
+### Performance
+- Optimize images (use next/image)
+- Use dynamic imports for heavy components
+- Implement proper caching strategies
+- Minimize client-side JavaScript
+
+### SEO
+- Use proper semantic HTML
+- Implement metadata (title, description, Open Graph)
+- Use structured data where appropriate
+- Ensure proper heading hierarchy (h1 → h2 → h3)
+
+### Accessibility
+- All interactive elements must be keyboard accessible
+- Use proper ARIA labels where needed
+- Ensure color contrast meets WCAG AA standards
+- Test with screen readers
+
+### Error Handling
+- Use error.tsx for error boundaries
+- Implement proper error messages
+- Log errors appropriately (don't expose sensitive data)
+
+### Internationalization
+- Support multiple languages (en, ru, es, it, fr, vi, kz)
+- Use locale from URL params or cookies
+- Store translations in database (blog_post_translations table)
+
+## Supabase Integration
+
+### Authentication
+- Admin email: `autoro.tech@gmail.com`
+- Use service role key for admin operations
+- Use anon key for public operations
+
+### Database
+- Main table: `blog_posts`
+- Translations: `blog_post_translations`
+- Use RLS policies for security
+
+### API Patterns
+```typescript
+// Server-side Supabase client
+import { createClient } from '@/lib/supabase/server'
+
+// Client-side Supabase client (if needed)
+import { createClient } from '@/lib/supabase/client'
+```
+
+## Forbidden Patterns
+
+❌ **DO NOT**:
+- Use Pages Router (only App Router)
+- Use `getStaticProps` or `getServerSideProps` (use Server Components)
+- Install unnecessary npm packages
+- Create global CSS files (use Tailwind)
+- Use inline styles (use Tailwind classes)
+- Hardcode API keys or secrets
+- Use `any` type without justification
+- Create components without TypeScript types
+
+## AI Assistant Guidelines
+
+When generating code:
+1. Always use Server Components unless client-side features are required
+2. Import components from @/components/ui (Shadcn UI)
+3. Use Tailwind utility classes
+4. Follow the file structure above
+5. Add proper TypeScript types
+6. Include error handling
+7. Consider SEO and accessibility
+8. Optimize for performance
+
+## Project-Specific Notes
+
+- Blog posts stored in Supabase (not MDX files)
+- Multilingual support via `blog_post_translations` table
+- Admin panel at `swoop.autoro.tech`
+- Public blog at `autoro.tech/blog`
+- Docker deployment on server (46.250.228.229)
+
+
+
+
