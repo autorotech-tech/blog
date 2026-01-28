@@ -152,18 +152,22 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm]}
                 components={{
-                  img: ({ src, alt }) => (
-                    <div className="relative w-full aspect-video max-h-[600px] my-6">
-                      <Image 
-                        src={src || ''} 
-                        alt={alt || ''} 
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"
-                        className="object-contain rounded-lg border border-[rgba(0,245,212,0.1)]"
-                        loading="lazy"
-                      />
-                    </div>
-                  ),
+                  img: ({ src, alt }) => {
+                    const imageSrc = typeof src === 'string' ? src : ''
+                    if (!imageSrc) return null
+                    return (
+                      <div className="relative w-full aspect-video max-h-[600px] my-6">
+                        <Image 
+                          src={imageSrc} 
+                          alt={alt || ''} 
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"
+                          className="object-contain rounded-lg border border-[rgba(0,245,212,0.1)]"
+                          loading="lazy"
+                        />
+                      </div>
+                    )
+                  },
                   h1: ({ children }) => (
                     <h1 className="text-3xl font-bold gradient-text mt-10 mb-5 first:mt-0 tracking-tight">{children}</h1>
                   ),

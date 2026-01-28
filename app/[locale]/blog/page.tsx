@@ -59,7 +59,7 @@ export default async function BlogIndex({ params }: Props) {
   }) || []
 
   // Translations for UI
-  const uiText = {
+  const uiTextMap: Record<string, { title: string; subtitle: string; noPosts: string; checkBack: string }> = {
     en: {
       title: 'Blog',
       subtitle: 'Discover the latest articles, insights, and updates from Autoro Tech',
@@ -102,7 +102,8 @@ export default async function BlogIndex({ params }: Props) {
       noPosts: 'Әлі пост жоқ',
       checkBack: 'Жақында ең соңғы мақалалар мен материалдар пайда болады.'
     }
-  }[locale] || uiText.en
+  }
+  const uiText = uiTextMap[locale] || uiTextMap.en
 
   return (
     <div className="min-h-screen bg-[#0F172A]">

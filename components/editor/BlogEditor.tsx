@@ -5,9 +5,19 @@ import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
 import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
-import { useCallback } from 'react'
+import { Table } from '@tiptap/extension-table'
+import { TableRow } from '@tiptap/extension-table-row'
+import { TableCell } from '@tiptap/extension-table-cell'
+import { TableHeader } from '@tiptap/extension-table-header'
+import TaskList from '@tiptap/extension-task-list'
+import TaskItem from '@tiptap/extension-task-item'
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import { common, createLowlight } from 'lowlight'
 import { Button } from '@/components/ui/button'
 import { ImageGallery } from './ImageGallery'
+import { AudioUploadButton } from './AudioUploadButton'
+import { VideoEmbed } from '@/lib/editor/video-embed'
+import { AudioEmbed } from '@/lib/editor/audio-embed'
 import { 
   Bold, 
   Italic, 
@@ -17,9 +27,16 @@ import {
   Heading2, 
   Heading3,
   Link as LinkIcon,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Table as TableIcon,
+  CheckSquare,
+  Code,
+  Video,
+  Music
 } from 'lucide-react'
 import { useState } from 'react'
+
+const lowlight = createLowlight(common)
 
 interface BlogEditorProps {
   content: string
@@ -37,6 +54,7 @@ export function BlogEditor({ content, onChange, placeholder = 'Начните п
         heading: {
           levels: [1, 2, 3],
         },
+        codeBlock: false, // Отключаем стандартный codeBlock, используем с подсветкой
       }),
       Image.configure({
         inline: true,
@@ -50,6 +68,54 @@ export function BlogEditor({ content, onChange, placeholder = 'Начните п
       }),
       Placeholder.configure({
         placeholder,
+      }),
+      Table.configure({
+        resizable: true,
+        HTMLAttributes: {
+          class: 'border-collapse table-auto w-full my-4',
+        },
+      }),
+      TableRow.configure({
+        HTMLAttributes: {
+          class: 'border border-[rgba(0,245,212,0.2)]',
+        },
+      }),
+      TableHeader.configure({
+        HTMLAttributes: {
+          class: 'border border-[rgba(0,245,212,0.2)] bg-dark-700 px-4 py-2 font-semibold',
+        },
+      }),
+      TableCell.configure({
+        HTMLAttributes: {
+          class: 'border border-[rgba(0,245,212,0.2)] px-4 py-2',
+        },
+      }),
+      TaskList.configure({
+        HTMLAttributes: {
+          class: 'list-none pl-0 my-4',
+        },
+      }),
+      TaskItem.configure({
+        nested: true,
+        HTMLAttributes: {
+          class: 'flex items-start gap-2 my-1',
+        },
+      }),
+      CodeBlockLowlight.configure({
+        lowlight,
+        HTMLAttributes: {
+          class: 'bg-dark-900 rounded-lg p-4 my-4 overflow-x-auto',
+        },
+      }),
+      VideoEmbed.configure({
+        HTMLAttributes: {
+          class: 'my-4',
+        },
+      }),
+      AudioEmbed.configure({
+        HTMLAttributes: {
+          class: 'my-4',
+        },
       }),
     ],
     content,
@@ -181,6 +247,71 @@ export function BlogEditor({ content, onChange, placeholder = 'Начните п
         >
           <ImageIcon className="h-4 w-4" />
         </Button>
+
+        <div className="w-px h-6 bg-[rgba(0,245,212,0.1)] mx-1" />
+
+        {/* Таблица */}
+        <Button
+          type="button"
+          variant={editor.isActive('table') ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => {
+            editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+          }}
+          className="h-8 px-2"
+          title="Вставить таблицу"
+        >
+          <TableIcon className="h-4 w-4" />
+        </Button>
+
+        {/* Task List */}
+        <Button
+          type="button"
+          variant={editor.isActive('taskList') ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => editor.chain().focus().toggleTaskList().run()}
+          className="h-8 px-2"
+          title="Список задач"
+        >
+          <CheckSquare className="h-4 w-4" />
+        </Button>
+
+        {/* Code Block */}
+        <Button
+          type="button"
+          variant={editor.isActive('codeBlock') ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+          className="h-8 px-2"
+          title="Блок кода"
+        >
+          <Code className="h-4 w-4" />
+        </Button>
+
+        {/* Видео */}
+        <Button
+          type="button"
+          variant={editor.isActive('videoEmbed') ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => {
+            const url = window.prompt('Введите URL видео (YouTube или Vimeo):')
+            if (url) {
+              editor.chain().focus().setVideoEmbed({ src: url }).run()
+            }
+          }}
+          className="h-8 px-2"
+          title="Вставить видео"
+        >
+          <Video className="h-4 w-4" />
+        </Button>
+
+        {/* Аудио */}
+        <AudioUploadButton
+          onAudioUploaded={(url) => {
+            const title = window.prompt('Название аудио (опционально):') || undefined
+            editor.chain().focus().setAudioEmbed({ src: url, title }).run()
+          }}
+        />
       </div>
 
       {/* Editor */}

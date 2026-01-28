@@ -80,7 +80,7 @@ export default async function BlogPost({ params }: Props) {
   const t = post.blog_post_translations[0]
 
   // UI translations
-  const uiText = {
+  const uiTextMap: Record<string, { back: string; readMore: string }> = {
     en: { back: 'Back to Blog', readMore: 'Read more →' },
     ru: { back: '← Вернуться в блог', readMore: 'Читать далее →' },
     es: { back: '← Volver al blog', readMore: 'Leer más →' },
@@ -88,7 +88,8 @@ export default async function BlogPost({ params }: Props) {
     fr: { back: '← Retour au blog', readMore: 'Lire la suite →' },
     vi: { back: '← Quay lại blog', readMore: 'Đọc tiếp →' },
     kz: { back: '← Блогқа оралу', readMore: 'Оқуға жалғастыру →' }
-  }[locale] || uiText.en
+  }
+  const uiText = uiTextMap[locale] || uiTextMap.en
 
   return (
     <div className="min-h-screen bg-[#0F172A]">
@@ -167,18 +168,22 @@ export default async function BlogPost({ params }: Props) {
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm]}
                 components={{
-                  img: ({ src, alt }) => (
-                    <div className="relative w-full aspect-video max-h-[600px] my-6">
-                      <Image 
-                        src={src || ''} 
-                        alt={alt || ''} 
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"
-                        className="object-contain rounded-lg border border-[rgba(0,245,212,0.1)]"
-                        loading="lazy"
-                      />
-                    </div>
-                  ),
+                  img: ({ src, alt }) => {
+                    const imageSrc = typeof src === 'string' ? src : ''
+                    if (!imageSrc) return null
+                    return (
+                      <div className="relative w-full aspect-video max-h-[600px] my-6">
+                        <Image 
+                          src={imageSrc} 
+                          alt={alt || ''} 
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"
+                          className="object-contain rounded-lg border border-[rgba(0,245,212,0.1)]"
+                          loading="lazy"
+                        />
+                      </div>
+                    )
+                  },
                   h1: ({ children }) => (
                     <h1 className="text-3xl font-bold gradient-text mt-10 mb-5 first:mt-0 tracking-tight">{children}</h1>
                   ),
