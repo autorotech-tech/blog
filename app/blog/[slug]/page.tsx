@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm'
 import type { Metadata, ResolvingMetadata } from 'next'
 import Image from 'next/image'
 import { SUPPORTED_LOCALES } from '@/lib/i18n/config'
-import { BlogNavigation } from '@/components/blog/BlogNavigation'
+import { SharedHeader } from '@/components/blog/SharedHeader'
 
 async function getPost(slug: string) {
   try {
@@ -77,7 +77,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   return (
     <div className="min-h-screen bg-[#0F172A]">
-      <BlogNavigation />
+      <SharedHeader locale="en" blogPath="/blog" />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-8 md:pt-32 md:pb-12 lg:pt-36 lg:pb-16">
         <nav className="mb-8">
           <Link 

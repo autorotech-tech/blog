@@ -1,65 +1,37 @@
 'use client'
 
-import { useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
-import { SUPPORTED_LOCALES, localeNames, type Locale } from '@/lib/i18n/config'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { useRouter, usePathname } from '@/i18n/navigation'
+import { useLocale } from 'next-intl'
+import { cn } from '@/lib/utils'
 
-interface LanguageSwitcherProps {
-  currentLocale: string
-}
+const LOCALES = [
+  { code: 'en' as const, label: 'EN' },
+  { code: 'ru' as const, label: 'RU' },
+] as const
 
-export function LanguageSwitcher({ currentLocale }: LanguageSwitcherProps) {
-  const [open, setOpen] = useState(false)
+export function LanguageSwitcher({ className }: { className?: string }) {
+  const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
 
-  const handleLanguageChange = (locale: Locale) => {
-    setOpen(false)
-    // Replace locale in pathname
-    const pathWithoutLocale = pathname?.replace(/^\/[^/]+/, '') || ''
-    const newPath = `/${locale}${pathWithoutLocale}` || `/${locale}/blog`
-    router.push(newPath)
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    router.replace(pathname, { locale: e.target.value })
   }
 
-  const currentLangName = localeNames[currentLocale as Locale] || localeNames.en
-
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button 
-          variant="outline" 
-          className="border-[rgba(0,245,212,0.3)] hover:border-[#00F5D4] hover:text-[#00F5D4] text-slate-300"
-        >
-          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-          </svg>
-          {currentLangName}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent 
-        align="end" 
-        className="bg-[#0F172A] border-[rgba(0,245,212,0.2)] min-w-[150px]"
-      >
-        {SUPPORTED_LOCALES.map((locale) => (
-          <DropdownMenuItem
-            key={locale}
-            onClick={() => handleLanguageChange(locale)}
-            className={`cursor-pointer text-slate-300 hover:text-[#00F5D4] hover:bg-[rgba(0,245,212,0.1)] ${
-              currentLocale === locale ? 'text-[#00F5D4] font-medium' : ''
-            }`}
-          >
-            {localeNames[locale]}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <select
+      value={locale}
+      onChange={handleChange}
+      className={cn(
+        'cursor-pointer rounded-md border border-white/10 bg-slate-900/50 px-2 py-1 text-sm text-slate-300 transition-colors hover:border-[var(--blog-color-accent)] hover:text-white focus:outline-none focus:ring-1 focus:ring-[var(--blog-color-accent)]',
+        className
+      )}
+    >
+      {LOCALES.map(({ code, label }) => (
+        <option key={code} value={code} className="bg-slate-900 text-slate-300">
+          {label}
+        </option>
+      ))}
+    </select>
   )
 }
-

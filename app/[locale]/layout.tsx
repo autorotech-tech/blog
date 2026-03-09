@@ -6,16 +6,17 @@
 
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { SUPPORTED_LOCALES, DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config'
+import { hasLocale } from 'next-intl'
+import { routing } from '@/i18n/routing'
 
 export async function generateStaticParams() {
-  return SUPPORTED_LOCALES.map((locale) => ({ locale }))
+  return routing.locales.map((locale) => ({ locale }))
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: Locale }>
+  params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
 
@@ -28,7 +29,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `https://autoro.tech/${locale}/blog`,
       languages: Object.fromEntries(
-        SUPPORTED_LOCALES.map((loc) => [
+        routing.locales.map((loc) => [
           loc,
           `https://autoro.tech/${loc}/blog`,
         ])
@@ -46,10 +47,8 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params
 
-  // Validate locale - middleware should handle this, but as a fallback return null
-  // We can't use notFound() in layout, so we just return empty if invalid
-  if (!SUPPORTED_LOCALES.includes(locale as Locale)) {
-    return null
+  if (!hasLocale(routing.locales, locale)) {
+    notFound()
   }
 
   // Just return children - html/body are in root layout.tsx

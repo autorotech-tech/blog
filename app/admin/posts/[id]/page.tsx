@@ -3,11 +3,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { BlogEditor } from '@/components/editor/BlogEditor'
+import { LanguageTabs } from '@/components/admin/LanguageTabs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { createClient } from '@/lib/supabase/client'
 import { generateImageWithGemini } from '@/lib/gemini'
+import { SUPPORTED_LOCALES, type Locale } from '@/lib/i18n/config'
 // Toast notifications - simple implementation
 function toast(message: string, type: 'success' | 'error' = 'success') {
   const el = document.createElement('div')
@@ -33,14 +35,25 @@ export default function EditPostPage() {
   const [slug, setSlug] = useState('')
   const [status, setStatus] = useState<'draft' | 'published'>('draft')
   const [featuredImageUrl, setFeaturedImageUrl] = useState('')
-  const [translations, setTranslations] = useState({
-    en: {
-      title: '',
-      excerpt: '',
-      content: '',
-      meta_title: '',
-      meta_description: '',
-    },
+  const [activeLocale, setActiveLocale] = useState<Locale>('en')
+  const [translations, setTranslations] = useState<Record<Locale, {
+    title: string
+    excerpt: string
+    content: string
+    meta_title: string
+    meta_description: string
+  }>>(() => {
+    const initial: Record<Locale, any> = {} as any
+    SUPPORTED_LOCALES.forEach(locale => {
+      initial[locale] = {
+        title: '',
+        excerpt: '',
+        content: '',
+        meta_title: '',
+        meta_description: '',
+      }
+    })
+    return initial
   })
 
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null)
@@ -117,18 +130,28 @@ export default function EditPostPage() {
       setStatus(loadedPost.status || 'draft')
       setFeaturedImageUrl(loadedPost.featured_image_url || '')
 
-      // Load translations
+      // Load translations for all languages
       if (loadedPost.blog_post_translations && loadedPost.blog_post_translations.length > 0) {
-        const enTranslation = loadedPost.blog_post_translations.find((t: any) => t.language === 'en') || loadedPost.blog_post_translations[0]
-        setTranslations({
-          en: {
-            title: enTranslation.title || '',
-            excerpt: enTranslation.excerpt || '',
-            content: enTranslation.content || '',
-            meta_title: enTranslation.meta_title || '',
-            meta_description: enTranslation.meta_description || '',
-          },
+        const translationsMap: Record<Locale, any> = {} as any
+        
+        SUPPORTED_LOCALES.forEach(locale => {
+          const translation = loadedPost.blog_post_translations.find((t: any) => t.language === locale)
+          translationsMap[locale] = {
+            title: translation?.title || '',
+            excerpt: translation?.excerpt || '',
+            content: translation?.content || '',
+            meta_title: translation?.meta_title || '',
+            meta_description: translation?.meta_description || '',
+          }
         })
+        
+        setTranslations(translationsMap)
+        
+        // Set active locale to first available translation or default to 'en'
+        const firstAvailable = loadedPost.blog_post_translations.find((t: any) => t.title || t.content)
+        if (firstAvailable) {
+          setActiveLocale(firstAvailable.language as Locale)
+        }
       }
     } catch (error: any) {
       toast(error.message || 'Ошибка загрузки поста', 'error')
@@ -146,16 +169,14 @@ export default function EditPostPage() {
       
       if (!session?.access_token) return
 
-      const translationsArray = [
-        {
-          language: 'en',
-          title: translations.en.title,
-          excerpt: translations.en.excerpt,
-          content: translations.en.content,
-          meta_title: translations.en.meta_title || translations.en.title,
-          meta_description: translations.en.meta_description || translations.en.excerpt,
-        },
-      ]
+      const translationsArray = SUPPORTED_LOCALES.map(locale => ({
+        language: locale,
+        title: translations[locale].title,
+        excerpt: translations[locale].excerpt,
+        content: translations[locale].content,
+        meta_title: translations[locale].meta_title || translations[locale].title,
+        meta_description: translations[locale].meta_description || translations[locale].excerpt,
+      })).filter(t => t.title || t.content) // Only include translations with content
 
       await fetch(`/api/admin/posts/${postId}`, {
         method: 'PUT',
@@ -252,16 +273,14 @@ export default function EditPostPage() {
         return
       }
 
-      const translationsArray = [
-        {
-          language: 'en',
-          title: translations.en.title,
-          excerpt: translations.en.excerpt,
-          content: translations.en.content,
-          meta_title: translations.en.meta_title || translations.en.title,
-          meta_description: translations.en.meta_description || translations.en.excerpt,
-        },
-      ]
+      const translationsArray = SUPPORTED_LOCALES.map(locale => ({
+        language: locale,
+        title: translations[locale].title,
+        excerpt: translations[locale].excerpt,
+        content: translations[locale].content,
+        meta_title: translations[locale].meta_title || translations[locale].title,
+        meta_description: translations[locale].meta_description || translations[locale].excerpt,
+      })).filter(t => t.title || t.content) // Only include translations with content
 
       const url = isNew ? '/api/admin/posts' : `/api/admin/posts/${postId}`
       const method = isNew ? 'POST' : 'PUT'
@@ -376,18 +395,26 @@ export default function EditPostPage() {
             </div>
           </div>
 
-          {/* English translation */}
+          {/* Translations with language tabs */}
           <div className="glass-card rounded-lg p-6 space-y-4">
-            <h2 className="text-xl font-semibold text-slate-100">Контент (English)</h2>
-            
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold text-slate-100">Контент</h2>
+            </div>
+
+            <LanguageTabs
+              activeLocale={activeLocale}
+              onLocaleChange={setActiveLocale}
+              translations={translations}
+            />
+
             <div>
               <Label htmlFor="title">Заголовок *</Label>
               <Input
                 id="title"
-                value={translations.en.title}
+                value={translations[activeLocale].title}
                 onChange={(e) => setTranslations({
                   ...translations,
-                  en: { ...translations.en, title: e.target.value },
+                  [activeLocale]: { ...translations[activeLocale], title: e.target.value },
                 })}
                 placeholder="Название статьи"
                 className="mt-1 bg-dark-800 border-[rgba(0,245,212,0.1)]"
@@ -398,10 +425,10 @@ export default function EditPostPage() {
               <Label htmlFor="excerpt">Краткое описание</Label>
               <textarea
                 id="excerpt"
-                value={translations.en.excerpt}
+                value={translations[activeLocale].excerpt}
                 onChange={(e) => setTranslations({
                   ...translations,
-                  en: { ...translations.en, excerpt: e.target.value },
+                  [activeLocale]: { ...translations[activeLocale], excerpt: e.target.value },
                 })}
                 placeholder="Краткое описание статьи"
                 rows={3}
@@ -412,10 +439,10 @@ export default function EditPostPage() {
             <div>
               <Label htmlFor="content">Содержание *</Label>
               <BlogEditor
-                content={translations.en.content}
+                content={translations[activeLocale].content}
                 onChange={(content) => setTranslations({
                   ...translations,
-                  en: { ...translations.en, content },
+                  [activeLocale]: { ...translations[activeLocale], content },
                 })}
                 placeholder="Начните писать..."
                 onGenerateImage={generateImage}
@@ -426,10 +453,10 @@ export default function EditPostPage() {
               <Label htmlFor="meta_title">Meta Title</Label>
               <Input
                 id="meta_title"
-                value={translations.en.meta_title}
+                value={translations[activeLocale].meta_title}
                 onChange={(e) => setTranslations({
                   ...translations,
-                  en: { ...translations.en, meta_title: e.target.value },
+                  [activeLocale]: { ...translations[activeLocale], meta_title: e.target.value },
                 })}
                 placeholder="SEO заголовок"
                 className="mt-1 bg-dark-800 border-[rgba(0,245,212,0.1)]"
@@ -440,10 +467,10 @@ export default function EditPostPage() {
               <Label htmlFor="meta_description">Meta Description</Label>
               <textarea
                 id="meta_description"
-                value={translations.en.meta_description}
+                value={translations[activeLocale].meta_description}
                 onChange={(e) => setTranslations({
                   ...translations,
-                  en: { ...translations.en, meta_description: e.target.value },
+                  [activeLocale]: { ...translations[activeLocale], meta_description: e.target.value },
                 })}
                 placeholder="SEO описание"
                 rows={2}

@@ -5,8 +5,9 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Metadata, ResolvingMetadata } from 'next'
 import Image from 'next/image'
-import { SUPPORTED_LOCALES, type Locale } from '@/lib/i18n/config'
-import { BlogNavigation } from '@/components/blog/BlogNavigation'
+import { routing } from '@/i18n/routing'
+import { BlogHeader } from '@/components/blog/BlogHeader'
+import type { Locale } from '@/lib/i18n/config'
 
 type Props = {
   params: Promise<{ locale: Locale; slug: string }>
@@ -46,9 +47,8 @@ export async function generateMetadata(
 
   const t = post.blog_post_translations?.[0] || {}
 
-  // Generate hreflang alternates for all supported locales
   const alternates: Record<string, string> = {}
-  SUPPORTED_LOCALES.forEach(loc => {
+  routing.locales.forEach(loc => {
     alternates[loc] = `https://autoro.tech/${loc}/blog/${slug}`
   })
 
@@ -92,9 +92,9 @@ export default async function BlogPost({ params }: Props) {
   const uiText = uiTextMap[locale] || uiTextMap.en
 
   return (
-    <div className="min-h-screen bg-[#0F172A]">
-      <BlogNavigation />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-8 md:pt-32 md:pb-12 lg:pt-36 lg:pb-16">
+    <div className="min-h-screen bg-[#0F172A] blog-mesh-bg">
+      <BlogHeader />
+      <div className="blog-article-layout pt-28 pb-8 md:pt-32 md:pb-12 lg:pt-36 lg:pb-16">
         <nav className="mb-8">
           <Link 
             href={`/${locale}/blog`} 
@@ -148,7 +148,7 @@ export default async function BlogPost({ params }: Props) {
           )}
 
           <div className="px-6 sm:px-8 lg:px-10 py-8 sm:py-10 lg:py-12">
-            <div className="prose prose-lg prose-invert max-w-none
+            <div className="app-prose prose-lg max-w-5xl mx-auto
               prose-headings:text-slate-100 prose-headings:font-bold prose-headings:tracking-tight
               prose-headings:mt-8 prose-headings:mb-4
               prose-h1:text-3xl prose-h1:font-bold prose-h1:mt-10 prose-h1:mb-5 prose-h1:gradient-text

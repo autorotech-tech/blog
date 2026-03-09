@@ -1,0 +1,21 @@
+{
+  "header": {
+    "home": "Home",
+    "services": "Services",
+    "cases": "Cases",
+    "blog": "Blog",
+    "contact": "Contact",
+    "brand": "Autoro Tech"
+  },
+  "blog": {
+    "eyebrow": "Insights & Updates",
+    "title": "Blog",
+    "subtitle": "Discover the latest articles, insights, and updates from Autoro Tech",
+    "noPosts": "No posts yet",
+    "checkBack": "Check back soon for the latest articles and insights.",
+    "featuredLabel": "Featured article",
+    "latestLabel": "Latest articles",
+    "backHomeLabel": "Back to Autoro Tech",
+    "readMoreLabel": "Read article"
+  }
+}

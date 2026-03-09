@@ -1,0 +1,21 @@
+{
+  "header": {
+    "home": "Главная",
+    "services": "Услуги",
+    "cases": "Кейсы",
+    "blog": "Блог",
+    "contact": "Контакты",
+    "brand": "Autoro Tech"
+  },
+  "blog": {
+    "eyebrow": "Идеи и обновления",
+    "title": "Блог",
+    "subtitle": "Откройте для себя последние статьи, идеи и обновления от Autoro Tech",
+    "noPosts": "Пока нет постов",
+    "checkBack": "Скоро появятся новые статьи и материалы.",
+    "featuredLabel": "Рекомендуемая статья",
+    "latestLabel": "Последние статьи",
+    "backHomeLabel": "Назад на сайт Autoro Tech",
+    "readMoreLabel": "Читать статью"
+  }
+}
